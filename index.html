@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Najib Kandil – Mechatronics Engineer</title>
+<meta name="description" content="Najib Kandil, mechatronics engineer in Turin. Control systems, model-based design, Kalman filtering and robotics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F1F4F6; --grid:#DCE3E8; --ink:#13202B; --muted:#52626F;
+  --signal:#1B5FC1; --fault:#C23B2E; --rule:#C5CFD6;
+  --sans:'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0F1A23; --grid:#1B2935; --ink:#E7EDF1; --muted:#98A8B4; --signal:#6AA6F5; --fault:#F0806F; --rule:#2B3B48;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--sans);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;background-attachment:fixed}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1.25rem}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0;gap:1rem;flex-wrap:wrap}
+header.top strong{font-weight:700}
+nav a{margin-left:1.25rem;text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--ink);text-decoration:underline}
+.hero{padding:3rem 0 2.5rem}
+h1{font-size:clamp(2.4rem,6.5vw,4.6rem);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0 0 1.25rem;max-width:16ch}
+.lede{max-width:40rem;color:var(--muted);margin:0 0 1.75rem}
+.btns{display:flex;gap:.75rem;flex-wrap:wrap}
+.btn{display:inline-block;padding:.7rem 1.2rem;border:2px solid var(--ink);text-decoration:none;font-weight:500;background:transparent}
+.btn.fill{background:var(--ink);color:var(--paper)}
+.btn:hover{background:var(--signal);border-color:var(--signal);color:#fff}
+figure.plot{margin:2.5rem 0 0;background:var(--paper);border:2px solid var(--ink);padding:1rem}
+figure.plot svg{display:block;width:100%;height:auto}
+figcaption{font-size:.875rem;color:var(--muted);margin-top:.6rem}
+.axis{stroke:var(--rule);stroke-width:1}
+.sp{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.curve{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s .3s ease-out forwards}
+.curve.b{animation-delay:.9s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.plot text{font:400 12px var(--mono);fill:var(--muted)}
+.plot .lbl-a{fill:var(--signal)} .plot .lbl-c{fill:var(--fault)}
+section{padding:3rem 0;border-top:2px solid var(--ink);background:var(--paper)}
+h2{font-size:1.9rem;letter-spacing:-.02em;margin:0 0 1.5rem;font-weight:700}
+.projects{list-style:none;margin:0;padding:0}
+.projects li{display:grid;grid-template-columns:1fr auto;gap:.4rem 2rem;padding:1.4rem 0;border-top:1px solid var(--rule)}
+.projects li:first-child{border-top:0;padding-top:0}
+.projects h3{margin:0;font-size:1.3rem}
+.projects p{margin:.3rem 0 .6rem;max-width:42rem;color:var(--muted)}
+.tags{font:400 .8rem var(--mono);color:var(--muted)}
+.projects a.go{align-self:start;font-weight:500;white-space:nowrap}
+.result{color:var(--signal);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}
+.two h3{margin:0 0 .5rem}
+dl{margin:0} dt{font-weight:700;margin-top:.8rem} dd{margin:0;color:var(--muted)}
+.job{margin-bottom:1.1rem} .job b{display:block}
+.job span{color:var(--muted);font-size:.95rem}
+footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.9rem;background:var(--paper)}
+@media (max-width:700px){
+  .two{grid-template-columns:1fr}
+  .projects li{grid-template-columns:1fr}
+  nav a{margin:0 1rem 0 0}
+}
+@media (prefers-reduced-motion:reduce){.curve{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <strong>Najib Kandil</strong>
+    <nav aria-label="Main"><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>I design controllers that hold up under disturbance.</h1>
+      <p class="lede">Mechatronics engineer in Turin, specialising in control systems and model-based design. I work in Simulink, Stateflow and Embedded Coder, and I take controllers from simulation to real hardware.</p>
+      <div class="btns">
+        <a class="btn fill" href="#projects">See my projects</a>
+        <a class="btn" href="Najib_Kandil_CV.pdf">Download CV</a>
+      </div>
+
+      <figure class="plot">
+        <svg viewBox="0 0 600 240" role="img" aria-label="Illustrative plot: after a disturbance, a classical PID controller deviates far from the setpoint, while the adaptive controller barely moves.">
+          <line class="axis" x1="40" y1="20" x2="40" y2="210"/>
+          <line class="axis" x1="40" y1="210" x2="580" y2="210"/>
+          <line class="sp" x1="40" y1="110" x2="580" y2="110"/>
+          <line class="axis" x1="190" y1="20" x2="190" y2="210" stroke-dasharray="2 4"/>
+          <text x="46" y="104">setpoint</text>
+          <text x="196" y="34">disturbance</text>
+          <text x="560" y="228">time</text>
+          <path id="pid" class="curve" pathLength="1" stroke="var(--fault)" d=""/>
+          <path id="anf" class="curve b" pathLength="1" stroke="var(--signal)" d=""/>
+          <text class="lbl-c" x="330" y="190">classical PID</text>
+          <text class="lbl-a" x="330" y="96">adaptive PID + ANFIS</text>
+        </svg>
+        <figcaption>Illustrative sketch of my thesis result: the adaptive controller cut maximum disturbance deviation by 98% against a classical PID on a CSTR plant. Not measured data.</figcaption>
+      </figure>
+    </div>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <ul class="projects">
+        <!-- Replace each href with the project's own repository URL -->
+        <li>
+          <div>
+            <h3>Adaptive PID with ANFIS for a CSTR plant</h3>
+            <p>Master's thesis at OnControl Technologies, University of Coimbra. Designed an adaptive PID controller and trained a 5-layer Adaptive Neuro-Fuzzy Inference System. <span class="result">Maximum disturbance deviation 98% lower than a classical PID.</span></p>
+            <div class="tags">PID, ANFIS, adaptive control, MATLAB</div>
+          </div>
+          <a class="go" href="https://github.com/najib-kandil">Details soon</a>
+        </li>
+        <li>
+          <div>
+            <h3>ISO 26262 pedal transmission controller</h3>
+            <p>Built at TeleNA LLC. Modelled in Simulink and Stateflow, generated code with Embedded Coder and ran it on an Arduino Uno. Tested with fault injection and real-time runs, and simulated operating and fault states in Proteus.</p>
+            <div class="tags">Simulink, Stateflow, Embedded Coder, functional safety</div>
+          </div>
+          <a class="go" href="https://github.com/najib-kandil">View on GitHub</a>
+        </li>
+        <li>
+          <div>
+            <h3>Real-time Kalman filter and 3D delta-wing visualisation</h3>
+            <p>A discrete-time Kalman filter fuses sensor data to estimate the attitude of a delta-wing drone, shown live in 3D.</p>
+            <div class="tags">Kalman filter, sensor fusion, visualisation</div>
+          </div>
+          <a class="go" href="https://github.com/najib-kandil">View on GitHub</a>
+        </li>
+        <li>
+          <div>
+            <h3>TurtleBot localisation and path planning</h3>
+            <p>With the PIC4SeR team: Kalman and particle filters for localisation, and the Dynamic Window Approach for planning. Validated in Gazebo, then deployed on the physical robot.</p>
+            <div class="tags">ROS2, Gazebo, DWA, particle filter</div>
+          </div>
+          <a class="go" href="https://github.com/najib-kandil">View on GitHub</a>
+        </li>
+        <li>
+          <div>
+            <h3>3D-printed robotic arm</h3>
+            <p>Designed in SolidWorks and manufactured by additive manufacturing. Control logic in Stateflow, embedded code from Embedded Coder, and a decentralised PID loop for each servo.</p>
+            <div class="tags">SolidWorks, 3D printing, Stateflow, PID</div>
+          </div>
+          <a class="go" href="https://github.com/najib-kandil">View on GitHub</a>
+        </li>
+        <li>
+          <div>
+            <h3>Optimisation of a queuing system</h3>
+            <p>Modelled a small language model inference pipeline in MATLAB and Simulink. A linear programming scheduler <span class="result">cut batch makespan by 39% on average</span> compared with random ordering.</p>
+            <div class="tags">Linear programming, MATLAB, Simulink</div>
+          </div>
+          <a class="go" href="https://github.com/najib-kandil">View on GitHub</a>
+        </li>
+      </ul>
+    </section>
+
+    <section id="about">
+      <h2>About</h2>
+      <p style="max-width:42rem;margin-top:0">I hold a Bachelor's in Automotive Engineering and a Master's in Mechatronics (Software Technologies for Automation), both from Politecnico di Torino. I have four years of hands-on experience with model-based design, across international teams. I'm drawn to control, robotics, and automotive and aerospace systems.</p>
+      <div class="two">
+        <div>
+          <h3>Experience</h3>
+          <div class="job"><b>Thesis intern, OnControl Technologies</b><span>Coimbra, 2026</span></div>
+          <div class="job"><b>Embedded systems and functional safety intern, TeleNA LLC</b><span>Remote, 2025</span></div>
+          <div class="job"><b>Control Systems Group, Icarus Polito Team</b><span>Turin, 2024 to 2026. PID controller on the Air Telemetry V2 board, sensor calibration and Kalman filtering.</span></div>
+        </div>
+        <div>
+          <h3>Skills</h3>
+          <dl>
+            <dt>Control and modelling</dt><dd>PID, adaptive control, system identification, Kalman filtering</dd>
+            <dt>Model-based and embedded</dt><dd>Simulink, Stateflow, Embedded Coder, Arduino, STM32, RTOS</dd>
+            <dt>Robotics</dt><dd>ROS2, Gazebo, localisation, DWA</dd>
+            <dt>Programming</dt><dd>Python, MATLAB, C, C++, Linux</dd>
+            <dt>Optimisation and ML</dt><dd>Linear programming, reinforcement learning (SAC, PPO), PSO</dd>
+            <dt>Languages</dt><dd>Arabic (native), English (C2), Italian (B1)</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p style="max-width:40rem;margin-top:0">I'm open to roles in control systems, model-based design and robotics. Write to me and I'll reply quickly.</p>
+      <div class="btns">
+        <a class="btn fill" href="mailto:kandilnajib@outlook.com">kandilnajib@outlook.com</a>
+        <a class="btn" href="https://www.linkedin.com/in/najib-kandil-45857922b">LinkedIn</a>
+        <a class="btn" href="https://github.com/najib-kandil">GitHub</a>
+        <a class="btn" href="Najib_Kandil_CV.pdf">Download CV</a>
+      </div>
+    </section>
+  </main>
+  <footer>© <span id="yr">2026</span> Najib Kandil. Turin, Italy.</footer>
+</div>
+
+<script>
+(function(){
+  // Illustrative step-disturbance response curves (not measured data)
+  var x0=40,x1=580,sp=110,xd=190;
+  function curve(amp,decay,freq){
+    var p=[];
+    for(var x=x0;x<=x1;x+=3){
+      var y=sp;
+      if(x>=xd){var s=(x-xd)/60; y=sp+amp*Math.exp(-decay*s)*Math.sin(freq*s);}
+      p.push((p.length?'L':'M')+x+' '+y.toFixed(1));
+    }
+    return p.join(' ');
+  }
+  document.getElementById('pid').setAttribute('d',curve(-85,.55,1.6));
+  document.getElementById('anf').setAttribute('d',curve(-1.7,.9,1.6));
+  document.getElementById('yr').textContent=new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

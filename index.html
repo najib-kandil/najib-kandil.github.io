@@ -68,6 +68,49 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.9rem;background:var
   .projects li{grid-template-columns:1fr}
   nav a{margin:0 1rem 0 0}
 }
+
+.projects button.go{font:inherit;font-weight:500;background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:.55rem 1rem;cursor:pointer;align-self:start;white-space:nowrap}
+.projects button.go:hover{background:var(--signal);border-color:var(--signal);color:#fff}
+body:has(dialog[open]){overflow:hidden}
+dialog.case{width:min(60rem,calc(100% - 1rem));max-height:94vh;padding:0;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+dialog.case::backdrop{background:rgba(8,16,24,.65)}
+.case-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:.7rem 1.25rem;background:var(--paper);border-bottom:2px solid var(--ink)}
+.case-bar b{font-weight:700}
+.case-bar button{font:inherit;font-weight:500;background:transparent;color:var(--ink);border:2px solid var(--ink);padding:.3rem .9rem;cursor:pointer}
+.case-bar button:hover{background:var(--ink);color:var(--paper)}
+.case-body{padding:1.25rem 1.25rem 2.5rem}
+.case-body h2{font-size:1.6rem;margin:2.25rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--rule)}
+.case-body h2:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.case-body h1{font-size:clamp(1.7rem,4.5vw,2.5rem);max-width:none;margin:0 0 .5rem}
+.case-body p{max-width:44rem}
+.case-body img{max-width:100%;height:auto;display:block;background:#fff;border:1px solid var(--rule)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:1rem;margin:1rem 0}
+.facts div{border-left:3px solid var(--signal);padding-left:.7rem}
+.facts b{display:block;font-size:1.35rem}
+.facts span{color:var(--muted);font-size:.9rem}
+.eq{font:400 .9rem/1.7 var(--mono);background:var(--grid);padding:.75rem 1rem;overflow-x:auto;margin:1rem 0}
+.scn svg{width:100%;height:auto;display:block;border:1px solid var(--rule);background:var(--paper)}
+.scn text{font:400 11px var(--mono);fill:var(--muted)}
+.algos{list-style:none;margin:0;padding:0}
+.algos>li{padding:1rem 0;border-top:1px solid var(--rule);display:block}
+.algos h3{margin:0 0 .2rem;font-size:1.1rem}
+.algos p{margin:.2rem 0 .5rem;color:var(--muted)}
+details summary{cursor:pointer;font-weight:500;color:var(--signal)}
+details img{margin-top:.6rem}
+.metrics{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}
+.metrics button{font:inherit;padding:.4rem .8rem;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.metrics button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.bars{margin:.5rem 0 1rem}
+.bar{display:grid;grid-template-columns:9.5rem 1fr 4.5rem;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.95rem}
+.bar i{display:block;height:1.1rem;background:var(--muted);opacity:.55}
+.bar.best i{background:var(--signal);opacity:1}
+.bar em{font-style:normal;font:400 .85rem var(--mono);text-align:right}
+.note{font-size:.9rem;color:var(--muted);max-width:44rem}
+table.res{border-collapse:collapse;width:100%;font-size:.92rem;margin:.75rem 0}
+table.res th,table.res td{padding:.4rem .5rem;border-bottom:1px solid var(--rule);text-align:right}
+table.res th:first-child,table.res td:first-child{text-align:left}
+.tw{overflow-x:auto}
+@media (max-width:700px){.bar{grid-template-columns:6.5rem 1fr 3.8rem}}
 @media (prefers-reduced-motion:reduce){.curve{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -88,7 +131,7 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.9rem;background:var
       </div>
 
       <figure class="plot">
-        <svg viewBox="0 0 600 240" role="img" aria-label="Illustrative plot: after a disturbance, a classical PID controller deviates far from the setpoint, while the adaptive controller barely moves.">
+        <svg viewBox="0 0 600 240" role="img" aria-label="Illustrative plot: after a disturbance, a Ziegler–Nichols PID controller deviates far from the setpoint, while the ANFIS controller barely moves.">
           <line class="axis" x1="40" y1="20" x2="40" y2="210"/>
           <line class="axis" x1="40" y1="210" x2="580" y2="210"/>
           <line class="sp" x1="40" y1="110" x2="580" y2="110"/>
@@ -98,10 +141,10 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.9rem;background:var
           <text x="560" y="228">time</text>
           <path id="pid" class="curve" pathLength="1" stroke="var(--fault)" d=""/>
           <path id="anf" class="curve b" pathLength="1" stroke="var(--signal)" d=""/>
-          <text class="lbl-c" x="330" y="190">classical PID</text>
-          <text class="lbl-a" x="330" y="96">adaptive PID + ANFIS</text>
+          <text class="lbl-c" x="300" y="190">Ziegler–Nichols PID</text>
+          <text class="lbl-a" x="330" y="96">ANFIS</text>
         </svg>
-        <figcaption>Illustrative sketch of my thesis result: the adaptive controller cut maximum disturbance deviation by 98% against a classical PID on a CSTR plant. Not measured data.</figcaption>
+        <figcaption>Illustrative sketch of my thesis result. After the inlet-flow disturbance, the ANFIS controller deviated 0.03 K from the setpoint versus 1.85 K for Ziegler–Nichols PID (98% lower). Curves are schematic, not measured data.</figcaption>
       </figure>
     </div>
 
@@ -111,11 +154,11 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.9rem;background:var
         <!-- Replace each href with the project's own repository URL -->
         <li>
           <div>
-            <h3>Adaptive PID with ANFIS for a CSTR plant</h3>
-            <p>Master's thesis at OnControl Technologies, University of Coimbra. Designed an adaptive PID controller and trained a 5-layer Adaptive Neuro-Fuzzy Inference System. <span class="result">Maximum disturbance deviation 98% lower than a classical PID.</span></p>
-            <div class="tags">PID, ANFIS, adaptive control, MATLAB</div>
+            <h3>Q-learning-enhanced PSO for adaptive PID control of a CSTR</h3>
+            <p>Master's thesis, University of Coimbra and Politecnico di Torino. I rebuilt four adaptive PID methods, proposed a bi-layer architecture (online identification plus Q-learning PSO), and compared all five on one nonlinear reactor benchmark. <span class="result">ANFIS cut maximum disturbance deviation from 1.85 K to 0.03 K versus Ziegler–Nichols.</span></p>
+            <div class="tags">PID, PSO, Q-learning, ANFIS, fuzzy, MATLAB/Simulink</div>
           </div>
-          <a class="go" href="https://github.com/najib-kandil">Details soon</a>
+          <button class="go open-case" type="button" data-target="thesis">Open case study</button>
         </li>
         <li>
           <div>
@@ -198,6 +241,82 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.9rem;background:var
   <footer>© <span id="yr">2026</span> Najib Kandil. Turin, Italy.</footer>
 </div>
 
+<dialog class="case" id="thesis" aria-labelledby="thesis-title">
+  <div class="case-bar"><b>Master's thesis case study</b><button type="button" class="close-case">Close</button></div>
+  <div class="case-body">
+    <h1 id="thesis-title">Q-learning-enhanced PSO for adaptive PID control of a CSTR</h1>
+    <p>Master's thesis in Mechatronics, Politecnico di Torino, carried out at OnControl Technologies, University of Coimbra. Supervisors: Prof. Marco Ghirardi, Prof. Rui Araújo, Prof. Jérôme Mendes.</p>
+    <p>A PID controller tuned at one operating point loses performance when the plant changes or a disturbance hits. I studied controllers that adapt their gains while running, and compared five of them on the same nonlinear reactor.</p>
+
+    <h2>The plant</h2>
+    <p>A jacketed continuous stirred-tank reactor (CSTR) with a first-order exothermic reaction. The reaction rate depends exponentially on temperature, so the plant is strongly nonlinear and can have multiple steady states. I used Hedengren's Simulink CSTR model from MATLAB Central.</p>
+    <img src="images/cstr.jpg" alt="Diagram of a jacketed continuous stirred-tank reactor with feed, product and cooling fluid streams" loading="lazy" width="1000">
+    <div class="facts">
+      <div><b>Reactor temperature</b><span>controlled variable</span></div>
+      <div><b>Jacket temperature</b><span>manipulated variable</span></div>
+      <div><b>Inlet flow</b><span>disturbance, 100 to 150 L/min</span></div>
+    </div>
+    <div class="eq">dCA/dt = (q/V)(CAf − CA) − k0·e^(−E/RT)·CA<br>dT/dt = (q/V)(Tf − T) + (−ΔH/ρCp)·k0·e^(−E/RT)·CA + (UA/VρCp)(Tc − T)</div>
+
+    <h2>The desired control</h2>
+    <p>Every controller faces the same 18-second scenario, starting from 304.2 K with a 325 K setpoint. It tests tracking of small, medium and large steps, rejection of an inlet-flow disturbance, and a large step while the disturbance is still active.</p>
+    <div class="scn">
+      <svg viewBox="0 0 620 240" role="img" aria-label="Setpoint timeline: steps at 3, 5, 11 and 16 seconds, with the inlet-flow disturbance active from 8 to 14 seconds">
+        <rect x="280" y="20" width="180" height="180" fill="var(--fault)" opacity=".13"/>
+        <text x="288" y="34">inlet-flow disturbance on</text>
+        <line x1="40" y1="200" x2="590" y2="200" stroke="var(--rule)"/>
+        <line x1="40" y1="20" x2="40" y2="200" stroke="var(--rule)"/>
+        <path d="M40 125 H130 V95 H190 V155 H370 V65 H520 V155 H580" fill="none" stroke="var(--signal)" stroke-width="3"/>
+        <g text-anchor="middle">
+          <text x="130" y="216">3 s</text><text x="190" y="216">5 s</text><text x="280" y="216">8 s</text>
+          <text x="370" y="216">11 s</text><text x="460" y="216">14 s</text><text x="520" y="216">16 s</text>
+        </g>
+        <text x="46" y="118">325 K</text><text x="134" y="88">335 K</text><text x="196" y="172">315 K</text>
+        <text x="376" y="58">345 K</text><text x="526" y="172">315 K</text>
+        <text x="46" y="238">time (s)</text>
+      </svg>
+    </div>
+    <p class="note">Steps: small 325 to 335 K at 3 s, medium 335 to 315 K at 5 s, large 315 to 345 K at 11 s with the disturbance active, large 345 to 315 K at 16 s without it.</p>
+
+    <h2>The five algorithms</h2>
+    <ul class="algos">
+      <li><h3>1. Ziegler–Nichols self-tuning</h3><p>Recursive least squares identifies the plant online, and Ziegler–Nichols rules turn the identified model into PID gains.</p>
+        <details><summary>Show response</summary><img src="images/zn.jpg" alt="Ziegler–Nichols controller: reactor temperature, control signal and setpoint over 18 seconds" loading="lazy"></details></li>
+      <li><h3>2. Single-neuron adaptive PID</h3><p>One neuron adjusts the three PID gains online from the tracking error.</p>
+        <details><summary>Show response</summary><img src="images/sn.jpg" alt="Single-neuron controller response" loading="lazy"></details></li>
+      <li><h3>3. Adaptive fuzzy PID</h3><p>A fuzzy inference system with a rule base adjusts Kp, Ki and Kd.</p>
+        <details><summary>Show response</summary><img src="images/fuzzy.jpg" alt="Fuzzy PID controller response" loading="lazy"></details></li>
+      <li><h3>4. ANFIS (CANFIS)</h3><p>A coactive neuro-fuzzy network trained to generate the PID command. Training needed conditional-integration anti-windup, because the unlimited actuator signal made the integrator wind up.</p>
+        <details><summary>Show response</summary><img src="images/anfis.jpg" alt="ANFIS controller response, with a highly oscillating control signal" loading="lazy"></details></li>
+      <li><h3>5. Q-learning PSO (proposed)</h3><p>A bi-layer architecture. Recursive least squares with adaptive directional forgetting keeps a current plant model, Ziegler–Nichols gives baseline gains for immediate control, and Particle Swarm Optimization searches for better gains on the identified model, not on the physical plant. One Q-learning agent per particle picks the PSO acceleration coefficients online.</p>
+        <details><summary>Show response</summary><img src="images/qpso.jpg" alt="Q-learning PSO controller response with a smooth control signal" loading="lazy"></details></li>
+    </ul>
+
+    <h2>Results, combined</h2>
+    <img src="images/comparison.jpg" alt="All five controllers tracking the setpoint through the scenario, with the inlet flow disturbance below" loading="lazy" width="1500">
+    <p class="note">Pick a metric to compare the five controllers. Lower is better for all of them.</p>
+    <div class="metrics" id="metrics" role="group" aria-label="Metric"></div>
+    <div class="bars" id="bars" aria-live="polite"></div>
+    <div class="tw"><table class="res">
+      <thead><tr><th>Controller</th><th>ITAE</th><th>RMSE (K)</th><th>MAE (K)</th><th>Mean overshoot (%)</th><th>Max dev. at disturbance (K)</th></tr></thead>
+      <tbody>
+        <tr><td>Ziegler–Nichols</td><td>184.3</td><td>4.52</td><td>1.65</td><td>16.6</td><td>1.85</td></tr>
+        <tr><td>Single neuron</td><td>234.9</td><td>4.01</td><td>1.42</td><td>37.1</td><td>0.78</td></tr>
+        <tr><td>Fuzzy</td><td>197.9</td><td>3.98</td><td>1.56</td><td>8.4</td><td>0.37</td></tr>
+        <tr><td>ANFIS</td><td>321.7</td><td>4.48</td><td>1.63</td><td>43.0</td><td>0.03</td></tr>
+        <tr><td>Q-learning PSO</td><td>249.3</td><td>4.03</td><td>1.42</td><td>25.2</td><td>1.10</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Mean overshoot is the average over the four scripted steps. Disturbance deviation is for the inlet-flow disturbance switched on at 8 s.</p>
+
+    <h2>What I found</h2>
+    <p>No controller wins on every criterion. ANFIS rejected the disturbance almost completely, but it overshot the most and its control signal chattered, which real actuators could not follow without a rate limiter or filter. Fuzzy had the lowest overshoot but the slowest start-up. Ziegler–Nichols had the lowest ITAE but the weakest disturbance rejection.</p>
+    <p>Q-learning PSO was a competitive all-round option: no slow start-up, joint-lowest MAE (1.42 K), the fastest settling on the large combined step (0.75 s), and a smooth control signal. It was not the best on ITAE or disturbance rejection. Its main contribution is the architecture, where gains are optimised on an identified model without perturbing the real plant.</p>
+    <p>Across six random seeds, Q-learning PSO converged to satisfactory gains every time, while plain PSO failed on seeds 2 and 4. The benefit appears to be reliability of the search, not a lower final cost.</p>
+    <p class="note">Limitations: simulation only, a single scenario, no ablation isolating the Q-learning layer, and no tests with changing plant parameters.</p>
+  </div>
+</dialog>
+
 <script>
 (function(){
   // Illustrative step-disturbance response curves (not measured data)
@@ -214,6 +333,35 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.9rem;background:var
   document.getElementById('pid').setAttribute('d',curve(-85,.55,1.6));
   document.getElementById('anf').setAttribute('d',curve(-1.7,.9,1.6));
   document.getElementById('yr').textContent=new Date().getFullYear();
+})();
+
+(function(){
+  var dlg=document.getElementById('thesis');
+  document.querySelectorAll('.open-case').forEach(function(b){b.addEventListener('click',function(){dlg.showModal();dlg.scrollTop=0;});});
+  dlg.querySelector('.close-case').addEventListener('click',function(){dlg.close();});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+  var names=['Ziegler–Nichols','Single neuron','Fuzzy','ANFIS','Q-learning PSO'];
+  var M={
+    'ITAE':{v:[184.3,234.9,197.9,321.7,249.3],u:''},
+    'RMSE':{v:[4.52,4.01,3.98,4.48,4.03],u:' K'},
+    'MAE':{v:[1.65,1.42,1.56,1.63,1.42],u:' K'},
+    'Mean overshoot':{v:[16.6,37.1,8.4,43.0,25.2],u:' %'},
+    'Disturbance deviation':{v:[1.85,0.78,0.37,0.03,1.10],u:' K'}
+  };
+  var mb=document.getElementById('metrics'),bars=document.getElementById('bars');
+  function show(k){
+    var d=M[k],mx=Math.max.apply(null,d.v),mn=Math.min.apply(null,d.v);
+    bars.innerHTML=names.map(function(n,i){
+      var w=Math.max(d.v[i]/mx*100,1.5);
+      return '<div class="bar'+(d.v[i]===mn?' best':'')+'"><span>'+n+'</span><i style="width:'+w+'%"></i><em>'+d.v[i]+d.u+'</em></div>';
+    }).join('');
+    mb.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.textContent===k);});
+  }
+  Object.keys(M).forEach(function(k){
+    var b=document.createElement('button');b.type='button';b.textContent=k;
+    b.addEventListener('click',function(){show(k);});mb.appendChild(b);
+  });
+  show('Disturbance deviation');
 })();
 </script>
 </body>

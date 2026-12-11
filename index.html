@@ -111,6 +111,12 @@ table.res th,table.res td{padding:.4rem .5rem;border-bottom:1px solid var(--rule
 table.res th:first-child,table.res td:first-child{text-align:left}
 .tw{overflow-x:auto}
 @media (max-width:700px){.bar{grid-template-columns:6.5rem 1fr 3.8rem}}
+
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.75rem;margin:1rem 0}
+.gal figure{margin:0}
+.gal img{width:100%;height:13rem;object-fit:contain}
+.gal figcaption{font-size:.85rem}
+.viewer img{margin:.6rem 0}
 @media (prefers-reduced-motion:reduce){.curve{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -178,11 +184,11 @@ table.res th:first-child,table.res td:first-child{text-align:left}
         </li>
         <li>
           <div>
-            <h3>TurtleBot localisation and path planning</h3>
-            <p>With the PIC4SeR team: Kalman and particle filters for localisation, and the Dynamic Window Approach for planning. Validated in Gazebo, then deployed on the physical robot.</p>
-            <div class="tags">ROS2, Gazebo, DWA, particle filter</div>
+            <h3>TurtleBot localisation with Kalman and particle filters</h3>
+            <p>With the PIC4SeR team, I implemented landmark-based localisation in ROS2 using an Extended Kalman Filter and a Particle Filter. Both were tested in Gazebo and on recorded data from the real robot. <span class="result">Fusing odometry and IMU cut the EKF position error from 0.27 m to 0.07 m.</span></p>
+            <div class="tags">ROS2, Gazebo, EKF, particle filter, sensor fusion</div>
           </div>
-          <a class="go" href="https://github.com/najib-kandil">View on GitHub</a>
+          <button class="go open-case" type="button" data-target="tb">Open case study</button>
         </li>
         <li>
           <div>
@@ -373,6 +379,60 @@ table.res th:first-child,table.res td:first-child{text-align:left}
   </div>
 </dialog>
 
+<dialog class="case" id="tb" aria-labelledby="tb-title">
+  <div class="case-bar"><b>TurtleBot case study</b><button type="button" class="close-case">Close</button></div>
+  <div class="case-body">
+    <h1 id="tb-title">Landmark-based localisation of a TurtleBot</h1>
+    <p>Course project for Sensors, Embedded Systems and Algorithms for Service Robotics (Politecnico di Torino, 2024/25), done in a group of four: Giorgia Galluzzo, Najib Kandil, Francesco Pettinato and Lucia Violino. We built ROS2 packages for an Extended Kalman Filter and a Particle Filter, then tested both in Gazebo and on data from the real robot.</p>
+    <div class="facts">
+      <div><b>20 Hz</b><span>prediction rate</span></div>
+      <div><b>2,000 to 5,000</b><span>particles used</span></div>
+      <div><b>0.07 m</b><span>best EKF error in simulation</span></div>
+    </div>
+
+    <h2>The problem</h2>
+    <p>The robot has to work out where it is from its velocity commands and from range and bearing measurements to markers placed at known positions. Wheel odometry drifts, and the camera is noisy, so the filters have to combine both sources and keep an estimate of the uncertainty.</p>
+    <div class="gal">
+      <figure><img src="images/tb-robot.jpg" alt="TurtleBot with a lidar and a depth camera mounted on top" loading="lazy"><figcaption>The robot, with the camera used to detect the markers.</figcaption></figure>
+      <figure><img src="images/tb-real-env.jpg" alt="TurtleBot in a corridor with two marker-covered boxes" loading="lazy"><figcaption>Real environment with marker landmarks.</figcaption></figure>
+      <figure><img src="images/tb-gazebo.jpg" alt="Gazebo simulation with the robot surrounded by landmark cubes" loading="lazy"><figcaption>Gazebo world with the landmarks.</figcaption></figure>
+    </div>
+
+    <h2>Method 1: Extended Kalman Filter</h2>
+    <p>The filter predicts the pose with a velocity motion model, linearised through Jacobians that we computed symbolically with SymPy. Each time a landmark is seen, the update step corrects the estimate using a range and bearing measurement model. The ROS2 node subscribes to odometry, IMU, velocity commands and landmark detections, and publishes the estimate.</p>
+    <p>In Task 1 the state is the pose (x, y, θ). In Task 2 we extended the state to five variables (x, y, θ, v, ω) and added odometry and IMU measurements, with their own Jacobians and noise matrices.</p>
+
+    <h3>EKF results</h3>
+    <div class="metrics" id="ekfbars-tabs" role="group" aria-label="EKF metric"></div>
+    <div class="bars" id="ekfbars"></div>
+    <p class="note">Position error against Gazebo ground truth. Lower is better. Reducing the motion noise (std 0.01 m/s and 0.1°/s instead of 0.1 m/s and 1°/s) made the filter trust the motion model more.</p>
+    <div class="metrics" id="ekfv-tabs" role="group" aria-label="EKF experiment"></div>
+    <div class="viewer"><div id="ekfv-img"></div><p class="note" id="ekfv-cap"></p></div>
+
+    <h2>Method 2: Particle Filter</h2>
+    <p>Each particle is a candidate pose. Particles are moved with a sampled velocity motion model, weighted by how well they explain the landmark measurements, and resampled when the effective number of particles drops below half of N. We compared four resampling methods (simple, stratified, systematic and residual) and tuned a confidence-interval factor that sets the width of the measurement likelihood.</p>
+    <div class="tw"><table class="res">
+      <thead><tr><th>Resampling (Gazebo)</th><th>X RMSE (m)</th><th>Y RMSE (m)</th><th>θ RMSE (rad)</th></tr></thead>
+      <tbody>
+        <tr><td>Simple</td><td>0.230</td><td>0.310</td><td>0.274</td></tr>
+        <tr><td>Stratified</td><td>0.257</td><td>0.189</td><td>1.476</td></tr>
+        <tr><td>Systematic</td><td>0.244</td><td>0.322</td><td>0.668</td></tr>
+        <tr><td>Residual</td><td>0.357</td><td>0.298</td><td>0.466</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">No single method won everywhere. Simple resampling gave the best X and heading, stratified gave the best Y.</p>
+
+    <h3>Particle filter results</h3>
+    <div class="metrics" id="pfv-tabs" role="group" aria-label="Particle filter experiment"></div>
+    <div class="viewer"><div id="pfv-img"></div><p class="note" id="pfv-cap"></p></div>
+
+    <h2>What I found</h2>
+    <p>Adding odometry and IMU measurements to the EKF was the largest improvement: the error fell from about 27 cm to about 7 cm. The particle filter was sensitive to the trajectory (especially symmetric ones) and needs time at the start, because all particles begin with equal weight. A confidence-interval factor of 3 worked best in both simulation and on the real data.</p>
+    <p>Real-robot results were worse than simulation. In the third particle-filter run, on the professor's recording with corrected landmark positions, the Y error dropped to 0.20 m from about 0.60 m. This suggests that misplaced landmarks in our earlier runs, and not the filter itself, caused most of the error.</p>
+    <p class="note">Limitations: our live tests on the robot failed because the real landmarks did not match their stored positions, so the real-robot results come from recorded data. The two filters were tested on different runs, so the numbers should not be compared directly. For the real-robot runs, the reference is the robot's own odometry, not an external ground truth. Path planning with the Dynamic Window Approach was a separate part of the project and will be added later.</p>
+  </div>
+</dialog>
+
 <script>
 (function(){
   // Illustrative step-disturbance response curves (not measured data)
@@ -439,6 +499,38 @@ table.res th:first-child,table.res td:first-child{text-align:left}
   }
   S.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.addEventListener('click',function(){pick(i);});tabs.appendChild(b);});
   pick(0);
+})();
+
+(function(){
+  function bars(id,labels,vals,unit){
+    var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+    document.getElementById(id).innerHTML=labels.map(function(n,i){
+      return '<div class="bar'+(vals[i]===mn?' best':'')+'"><span>'+n+'</span><i style="width:'+Math.max(vals[i]/mx*100,1.5)+'%"></i><em>'+vals[i]+unit+'</em></div>';
+    }).join('');
+  }
+  bars('ekfbars',['Task 1 (x, y, θ)','Task 1, low motion noise','Task 2 (odometry + IMU)'],[0.268,0.212,0.07],' m');
+  function viewer(tabsId,imgId,capId,items){
+    var tabs=document.getElementById(tabsId),box=document.getElementById(imgId),cap=document.getElementById(capId);
+    function pick(i){
+      box.innerHTML=items[i].imgs.map(function(u){return '<img src="'+u+'" alt="'+items[i].alt+'" loading="lazy">';}).join('');
+      cap.innerHTML=items[i].cap;
+      tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',j===i);});
+    }
+    items.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x.tab;b.addEventListener('click',function(){pick(i);});tabs.appendChild(b);});
+    pick(0);
+  }
+  viewer('ekfv-tabs','ekfv-img','ekfv-cap',[
+    {tab:'Task 1, Gazebo',imgs:['images/tb-ekf-t1.jpg'],alt:'EKF trajectory and x and y over time compared with ground truth in Gazebo',cap:'Task 1: EKF against ground truth. RMSE 0.268 m, MAE 0.233 m.'},
+    {tab:'Task 2, Gazebo',imgs:['images/tb-ekf-t2.jpg'],alt:'EKF with odometry and IMU against ground truth in Gazebo',cap:'Task 2: with odometry and IMU in the state. RMSE 0.070 m, MAE 0.037 m.'},
+    {tab:'Real robot, range std 0.1',imgs:['images/tb-ekf-real-01.jpg'],alt:'EKF trajectory on recorded real robot data compared with odometry',cap:'Recorded real-robot data, range standard deviation 0.1. RMSE 0.195 m, MAE 0.172 m. The reference is odometry.'},
+    {tab:'Real robot, range std 0.01',imgs:['images/tb-ekf-real-001.jpg'],alt:'EKF trajectory on recorded real robot data with a lower range standard deviation',cap:'Same data with range standard deviation 0.01. The filter trusts the noisy camera more and the track becomes less robust.'}
+  ]);
+  viewer('pfv-tabs','pfv-img','pfv-cap',[
+    {tab:'Gazebo',imgs:['images/tb-pf-t1-traj.jpg','images/tb-pf-t1-ts.jpg'],alt:'Particle filter trajectory against ground truth and odometry in Gazebo',cap:'Gazebo, stratified resampling. Against ground truth: X RMSE 0.257 m, Y 0.189 m, θ 1.476 rad.'},
+    {tab:'Real robot, run 1',imgs:['images/tb-pf-r1-traj.jpg','images/tb-pf-r1-ts.jpg'],alt:'Particle filter against odometry on the first real robot recording',cap:'Real robot, run 1, against odometry: X RMSE 0.208 m, Y 0.602 m, θ 1.207 rad. The odometry path crosses a landmark that stands in front of a wall, probably because of misplaced landmarks.'},
+    {tab:'Real robot, run 2',imgs:['images/tb-pf-r2-traj.jpg','images/tb-pf-r2-ts.jpg'],alt:'Particle filter against odometry on the second real robot recording',cap:'Real robot, run 2, different path: X RMSE 0.183 m, Y 0.651 m, θ 1.278 rad.'},
+    {tab:'Real robot, run 3',imgs:['images/tb-pf-r3-traj.jpg','images/tb-pf-r3-ts.jpg'],alt:'Particle filter against odometry on the professor recording with corrected landmarks',cap:'Professor\u2019s recording, landmarks matched to the environment: X RMSE 0.144 m, Y 0.205 m, θ 1.231 rad.'}
+  ]);
 })();
 </script>
 </body>

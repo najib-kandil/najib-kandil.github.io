@@ -201,10 +201,10 @@ table.res th:first-child,table.res td:first-child{text-align:left}
         <li>
           <div>
             <h3>Optimisation of a queuing system</h3>
-            <p>Modelled a small language model inference pipeline in MATLAB and Simulink. A linear programming scheduler <span class="result">cut batch makespan by 39% on average</span> compared with random ordering.</p>
-            <div class="tags">Linear programming, MATLAB, Simulink</div>
+            <p>Final project for Optimization and Simulation for Industrial Automation. I modelled a small language model inference pipeline in Simulink, found the smallest buffer sizes that keep it stable under three GPU dispatch policies, then scheduled a batch of prompts with a linear programming model. <span class="result">The optimised schedule cut makespan by 39% on average compared with random ordering.</span></p>
+            <div class="tags">Simulink, queueing theory, linear programming, MATLAB</div>
           </div>
-          <a class="go" href="https://github.com/najib-kandil">View on GitHub</a>
+          <button class="go open-case" type="button" data-target="queue">Open case study</button>
         </li>
       </ul>
     </section>
@@ -433,6 +433,51 @@ table.res th:first-child,table.res td:first-child{text-align:left}
   </div>
 </dialog>
 
+<dialog class="case" id="queue" aria-labelledby="queue-title">
+  <div class="case-bar"><b>Queuing system case study</b><button type="button" class="close-case">Close</button></div>
+  <div class="case-body">
+    <h1 id="queue-title">Modelling and optimising a small language model inference system</h1>
+    <p>Individual final project for Optimization and Simulation for Industrial Automation (Politecnico di Torino, 2025/26). I modelled an inference pipeline with two CPUs and two GPUs in Simulink. First I sized its buffers for a stream of human prompts, then I minimised the completion time of a batch of prompts from an agent.</p>
+    <div class="facts">
+      <div><b>3 policies</b><span>for assigning prompts to GPUs</span></div>
+      <div><b>39%</b><span>average makespan reduction</span></div>
+      <div><b>4 runs</b><span>random against optimised</span></div>
+    </div>
+
+    <h2>The system</h2>
+    <p>Prompts enter CPU 1, go to one of two GPUs for inference, then to CPU 2 for refinement. After CPU 2 a prompt is accepted with probability 0.7. A rejected prompt goes back to CPU 1, which creates a feedback loop. CPU 1 is an M/M/1 queue, while CPU 2 and the GPUs have finite capacity (M/M/1/K).</p>
+    <img src="images/q-schematic.jpg" alt="Block diagram: CPU 1, two GPUs in parallel, CPU 2, with a feedback path for rejected prompts" loading="lazy">
+
+    <h2>Part 1: human users, sizing the buffers</h2>
+    <p>Prompts arrive as a Poisson stream of 5 per minute. The question was: what are the smallest buffer sizes for CPU 2 (Kc) and each GPU (Kg) that keep the system ergodic, that is, stable in the long run? I tested three ways of assigning prompts to GPUs.</p>
+    <div class="tw"><table class="res">
+      <thead><tr><th>Policy</th><th>Minimum Kc</th><th>Minimum Kg</th></tr></thead>
+      <tbody>
+        <tr><td>1. Uniform random choice</td><td>9</td><td>9</td></tr>
+        <tr><td>2. Send to the less loaded GPU</td><td>7</td><td>3</td></tr>
+        <tr><td>3. One shared GPU queue (M/M/2/K)</td><td>7</td><td>3</td></tr>
+      </tbody>
+    </table></div>
+    <p>Choosing the less loaded GPU, or sharing one queue, needs only a third of the GPU buffer that random assignment needs. Random assignment can leave one GPU idle while the other has a queue, which is a likely reason it needs more buffer. The runs took 100,000 to 150,000 simulated seconds to show stable behaviour.</p>
+    <div class="metrics" id="qpol-tabs" role="group" aria-label="Policy"></div>
+    <div class="viewer"><div id="qpol-img"></div><p class="note" id="qpol-cap"></p></div>
+
+    <h2>Part 2: an agent, minimising the makespan</h2>
+    <p>An agent sends a batch of N prompts at time zero. Every prompt is accepted, buffers are infinite, and the service times are known in advance. The goal is to finish the whole batch as early as possible, which is the makespan.</p>
+    <p>I compared two variants. The baseline sends prompts to CPU 1 in index order. The optimised variant solves a linear programming model at time zero. It decides the order of the prompts on CPU 1 and which GPU runs each prompt, using binary assignment and ordering variables with big-M constraints.</p>
+    <img src="images/q-model-optimized.jpg" alt="Simulink model of the optimised scheduling scenario" loading="lazy">
+
+    <h3>Makespan, random against optimised</h3>
+    <div class="metrics" id="qms-tabs" role="group" aria-label="Case"></div>
+    <div class="bars" id="qms-bars"></div>
+    <p class="note" id="qms-note"></p>
+
+    <h2>What I found</h2>
+    <p>Across the four runs the optimised schedule shortened the makespan by 19% to 67%, and by 39% on average. How a prompt is dispatched to the GPUs matters a lot for stability: the load-aware policy and the shared queue needed much smaller buffers than random assignment.</p>
+    <p class="note">Limitations: four runs are a small sample, and the gain did not grow steadily with batch size (the N=9 run had the smallest gain). Solving the linear programme costs computing time that the random baseline does not need. The report does not time the solver.</p>
+  </div>
+</dialog>
+
 <script>
 (function(){
   // Illustrative step-disturbance response curves (not measured data)
@@ -531,6 +576,40 @@ table.res th:first-child,table.res td:first-child{text-align:left}
     {tab:'Real robot, run 2',imgs:['images/tb-pf-r2-traj.jpg','images/tb-pf-r2-ts.jpg'],alt:'Particle filter against odometry on the second real robot recording',cap:'Real robot, run 2, different path: X RMSE 0.183 m, Y 0.651 m, θ 1.278 rad.'},
     {tab:'Real robot, run 3',imgs:['images/tb-pf-r3-traj.jpg','images/tb-pf-r3-ts.jpg'],alt:'Particle filter against odometry on the professor recording with corrected landmarks',cap:'Professor\u2019s recording, landmarks matched to the environment: X RMSE 0.144 m, Y 0.205 m, θ 1.231 rad.'}
   ]);
+})();
+
+(function(){
+  function viewer(tabsId,imgId,capId,items){
+    var tabs=document.getElementById(tabsId),box=document.getElementById(imgId),cap=document.getElementById(capId);
+    function pick(i){
+      box.innerHTML=items[i].imgs.map(function(u){return '<img src="'+u+'" alt="'+items[i].alt+'" loading="lazy">';}).join('');
+      cap.innerHTML=items[i].cap;
+      tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',j===i);});
+    }
+    items.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x.tab;b.addEventListener('click',function(){pick(i);});tabs.appendChild(b);});
+    pick(0);
+  }
+  viewer('qpol-tabs','qpol-img','qpol-cap',[
+    {tab:'Uniform random',imgs:['images/q-model-uniform.jpg','images/q-plots-uniform.jpg'],alt:'Simulink model and queue length over time for uniform random assignment',cap:'Each prompt goes to GPU 1 or GPU 2 with equal probability. Queue lengths settle, and CPU 1 holds about 17 prompts on average (read from the plot).'},
+    {tab:'Less loaded GPU',imgs:['images/q-model-load.jpg','images/q-plots-load.jpg'],alt:'Simulink model and queue length over time for load-based assignment',cap:'Each prompt goes to the GPU with fewer queued prompts, with a random choice on a tie. CPU 1 holds about 13 prompts on average (read from the plot).'},
+    {tab:'Shared GPU queue',imgs:['images/q-model-unified.jpg','images/q-plots-unified.jpg'],alt:'Simulink model and queue length over time for a single shared GPU queue',cap:'The two GPUs share one M/M/2/K queue. CPU 1 holds about 10 prompts on average (read from the plot).'}
+  ]);
+  var C=[
+    {t:'N=5, seed 1',r:2.596,o:1.898},
+    {t:'N=5, seed 3',r:1.751,o:0.975},
+    {t:'N=7, seed 4',r:2.836,o:0.938},
+    {t:'N=9, seed 1',r:3.067,o:2.491}
+  ];
+  var tabs=document.getElementById('qms-tabs'),bars=document.getElementById('qms-bars'),note=document.getElementById('qms-note');
+  function show(i){
+    var c=C[i],mx=Math.max(c.r,c.o),red=Math.round((c.r-c.o)/c.r*100);
+    function row(n,v,best){return '<div class="bar'+(best?' best':'')+'"><span>'+n+'</span><i style="width:'+(v/mx*100)+'%"></i><em>'+v.toFixed(3)+' s</em></div>';}
+    bars.innerHTML=row('Random order',c.r,false)+row('Optimised',c.o,true);
+    note.textContent='Makespan reduced by '+red+'%. Average over the four runs: 39%.';
+    tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',j===i);});
+  }
+  C.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.textContent=c.t;b.addEventListener('click',function(){show(i);});tabs.appendChild(b);});
+  show(0);
 })();
 </script>
 </body>

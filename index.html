@@ -192,11 +192,11 @@ table.res th:first-child,table.res td:first-child{text-align:left}
         </li>
         <li>
           <div>
-            <h3>3D-printed robotic arm</h3>
-            <p>Designed in SolidWorks and manufactured by additive manufacturing. Control logic in Stateflow, embedded code from Embedded Coder, and a decentralised PID loop for each servo.</p>
-            <div class="tags">SolidWorks, 3D printing, Stateflow, PID</div>
+            <h3>3D-printed robotic arm with joystick control</h3>
+            <p>A six-servo arm designed in SolidWorks and 3D printed, driven by an Arduino Uno. A Stateflow chart picks the joint to move, two joysticks and two buttons give the commands, and Embedded Coder generates the firmware. I tested the circuit in SimulIDE before running it on the real arm.</p>
+            <div class="tags">SolidWorks, 3D printing, Stateflow, Embedded Coder, Arduino</div>
           </div>
-          <a class="go" href="https://github.com/najib-kandil">View on GitHub</a>
+          <button class="go open-case" type="button" data-target="arm">Open case study</button>
         </li>
         <li>
           <div>
@@ -475,6 +475,40 @@ table.res th:first-child,table.res td:first-child{text-align:left}
     <h2>What I found</h2>
     <p>Across the four runs the optimised schedule shortened the makespan by 19% to 67%, and by 39% on average. How a prompt is dispatched to the GPUs matters a lot for stability: the load-aware policy and the shared queue needed much smaller buffers than random assignment.</p>
     <p class="note">Limitations: four runs are a small sample, and the gain did not grow steadily with batch size (the N=9 run had the smallest gain). Solving the linear programme costs computing time that the random baseline does not need. The report does not time the solver.</p>
+  </div>
+</dialog>
+
+<dialog class="case" id="arm" aria-labelledby="arm-title">
+  <div class="case-bar"><b>Robotic arm case study</b><button type="button" class="close-case">Close</button></div>
+  <div class="case-body">
+    <h1 id="arm-title">A 3D-printed robotic arm driven by Simulink-generated code</h1>
+    <p>I designed the arm in SolidWorks, 3D printed it, and wrote its controller as a Simulink and Stateflow model. Embedded Coder turns the model into firmware for an Arduino Uno, and two joysticks move the arm joint by joint.</p>
+    <div class="facts">
+      <div><b>6 servos</b><span>one per joint and the gripper</span></div>
+      <div><b>0 to 180°</b><span>joystick reading (0 to 1023) scaled linearly</span></div>
+      <div><b>2 joysticks</b><span>with push buttons</span></div>
+    </div>
+    <img src="images/arm-setup.jpg" alt="The 3D-printed robotic arm on a desk, wired to an Arduino on a breadboard with two joystick modules, next to a laptop showing the Simulink model" loading="lazy">
+    <p class="note">The real setup: the arm, an Arduino Uno on a breadboard, two joystick modules and the laptop running the Simulink model.</p>
+
+    <h2>How the controller works</h2>
+    <p>The Simulink model reads the joystick axes on the Arduino's analog pins, converts them to single precision and scales the 0 to 1023 reading linearly to 0 to 180 degrees. A Stateflow chart decides which joint receives that angle. It has one state per joint, and two push buttons, read on digital pins 2 and 3, move between joints. The chart's five angle outputs go to the servo blocks on pins 8 to 12. A third analog input is scaled the same way and drives the sixth servo on pin 13 directly.</p>
+    <img src="images/arm-model.jpg" alt="Simulink model: Arduino analog and digital inputs, a Stateflow chart with five joint states, and Arduino servo outputs" loading="lazy">
+
+    <h2>Testing in simulation first</h2>
+    <p>Before connecting the real arm I wired the same circuit in SimulIDE: six servos on the PWM pins, potentiometers standing in for the joystick axes, and two push buttons for switching joints. This made it possible to check the control logic in simulation.</p>
+    <img src="images/arm-circuit.jpg" alt="SimulIDE circuit: an Arduino Uno connected to six servo motors, three potentiometers and two push buttons" loading="lazy">
+
+    <h2>Build and run</h2>
+    <ol>
+      <li>Connect the components as in the SimulIDE circuit. If you power the servos from a 5 V battery, connect it to the Arduino's Vin pin.</li>
+      <li>Generate the code from the Simulink model with Embedded Coder.</li>
+      <li>Upload the generated <code>emulater.hex</code> file to the Arduino with XLoader.</li>
+    </ol>
+    <p><b>Components:</b> Arduino Uno, robotic arm with six servo motors, two analog joystick modules (each gives X and Y axes and a push button), breadboard, jumper wires, USB cable for power and upload, and a 5 V battery for the servos.</p>
+
+    <h2>Limitations</h2>
+    <p class="note">This version sends angle commands straight to the servos and has no position sensing, so it cannot correct for load or backlash. Control is manual, one joint at a time.</p>
   </div>
 </dialog>
 

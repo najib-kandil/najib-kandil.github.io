@@ -162,11 +162,11 @@ table.res th:first-child,table.res td:first-child{text-align:left}
         </li>
         <li>
           <div>
-            <h3>ISO 26262 pedal transmission controller</h3>
-            <p>Built at TeleNA LLC. Modelled in Simulink and Stateflow, generated code with Embedded Coder and ran it on an Arduino Uno. Tested with fault injection and real-time runs, and simulated operating and fault states in Proteus.</p>
-            <div class="tags">Simulink, Stateflow, Embedded Coder, functional safety</div>
+            <h3>ISO 26262 one-pedal controller for an electric vehicle</h3>
+            <p>A Stateflow controller that turns one throttle pedal and a gear selector into motor torque, with two safety goals (ASIL C and B) that force neutral and zero torque on a sensor or CAN fault. Verified in Simulink, then run as generated code on a simulated Arduino Uno. Built with Mohamad Mahdi for the Model-Based Software Design course.</p>
+            <div class="tags">Simulink, Stateflow, Embedded Coder, ISO 26262, Arduino</div>
           </div>
-          <a class="go" href="https://github.com/najib-kandil">View on GitHub</a>
+          <button class="go open-case" type="button" data-target="iso">Open case study</button>
         </li>
         <li>
           <div>
@@ -250,7 +250,7 @@ table.res th:first-child,table.res td:first-child{text-align:left}
 
     <h2>The plant</h2>
     <p>A jacketed continuous stirred-tank reactor (CSTR) with a first-order exothermic reaction. The reaction rate depends exponentially on temperature, so the plant is strongly nonlinear and can have multiple steady states. I used Hedengren's Simulink CSTR model from MATLAB Central.</p>
-    <img src="images/cstr.jpg" alt="Diagram of a jacketed continuous stirred-tank reactor with feed, product and cooling fluid streams" loading="lazy" width="1000">
+    <img src="cstr.jpg" alt="Diagram of a jacketed continuous stirred-tank reactor with feed, product and cooling fluid streams" loading="lazy" width="1000">
     <div class="facts">
       <div><b>Reactor temperature</b><span>controlled variable</span></div>
       <div><b>Jacket temperature</b><span>manipulated variable</span></div>
@@ -281,19 +281,19 @@ table.res th:first-child,table.res td:first-child{text-align:left}
     <h2>The five algorithms</h2>
     <ul class="algos">
       <li><h3>1. Ziegler–Nichols self-tuning</h3><p>Recursive least squares identifies the plant online, and Ziegler–Nichols rules turn the identified model into PID gains.</p>
-        <details><summary>Show response</summary><img src="images/zn.jpg" alt="Ziegler–Nichols controller: reactor temperature, control signal and setpoint over 18 seconds" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="zn.jpg" alt="Ziegler–Nichols controller: reactor temperature, control signal and setpoint over 18 seconds" loading="lazy"></details></li>
       <li><h3>2. Single-neuron adaptive PID</h3><p>One neuron adjusts the three PID gains online from the tracking error.</p>
-        <details><summary>Show response</summary><img src="images/sn.jpg" alt="Single-neuron controller response" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="sn.jpg" alt="Single-neuron controller response" loading="lazy"></details></li>
       <li><h3>3. Adaptive fuzzy PID</h3><p>A fuzzy inference system with a rule base adjusts Kp, Ki and Kd.</p>
-        <details><summary>Show response</summary><img src="images/fuzzy.jpg" alt="Fuzzy PID controller response" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="fuzzy.jpg" alt="Fuzzy PID controller response" loading="lazy"></details></li>
       <li><h3>4. ANFIS (CANFIS)</h3><p>A coactive neuro-fuzzy network trained to generate the PID command. Training needed conditional-integration anti-windup, because the unlimited actuator signal made the integrator wind up.</p>
-        <details><summary>Show response</summary><img src="images/anfis.jpg" alt="ANFIS controller response, with a highly oscillating control signal" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="anfis.jpg" alt="ANFIS controller response, with a highly oscillating control signal" loading="lazy"></details></li>
       <li><h3>5. Q-learning PSO (proposed)</h3><p>A bi-layer architecture. Recursive least squares with adaptive directional forgetting keeps a current plant model, Ziegler–Nichols gives baseline gains for immediate control, and Particle Swarm Optimization searches for better gains on the identified model, not on the physical plant. One Q-learning agent per particle picks the PSO acceleration coefficients online.</p>
-        <details><summary>Show response</summary><img src="images/qpso.jpg" alt="Q-learning PSO controller response with a smooth control signal" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="qpso.jpg" alt="Q-learning PSO controller response with a smooth control signal" loading="lazy"></details></li>
     </ul>
 
     <h2>Results, combined</h2>
-    <img src="images/comparison.jpg" alt="All five controllers tracking the setpoint through the scenario, with the inlet flow disturbance below" loading="lazy" width="1500">
+    <img src="comparison.jpg" alt="All five controllers tracking the setpoint through the scenario, with the inlet flow disturbance below" loading="lazy" width="1500">
     <p class="note">Pick a metric to compare the five controllers. Lower is better for all of them.</p>
     <div class="metrics" id="metrics" role="group" aria-label="Metric"></div>
     <div class="bars" id="bars" aria-live="polite"></div>
@@ -317,6 +317,62 @@ table.res th:first-child,table.res td:first-child{text-align:left}
   </div>
 </dialog>
 
+<dialog class="case" id="iso" aria-labelledby="iso-title">
+  <div class="case-bar"><b>ISO 26262 case study</b><button type="button" class="close-case">Close</button></div>
+  <div class="case-body">
+    <h1 id="iso-title">One-pedal controller with ISO 26262 safety goals</h1>
+    <p>Pair project with Mohamad Mahdi for the Model-Based Software Design course at Politecnico di Torino. We modelled the vehicle, designed the controller as a state machine, added a functional safety concept, tested it in simulation, then generated code and ran it on a simulated Arduino Uno.</p>
+    <div class="facts">
+      <div><b>2 safety goals</b><span>ASIL C and ASIL B</span></div>
+      <div><b>100 ms</b><span>fault tolerance time</span></div>
+      <div><b>0.01 s</b><span>fixed step of the generated code</span></div>
+    </div>
+
+    <h2>The plant</h2>
+    <p>A simplified longitudinal model of an electric compact car (1600 kg, 0.3 m wheel radius, up to 960 Nm at the wheel). Torque becomes traction force, and air and tyre drag limit the speed. The tyre term is scaled so that it equals the air drag at 50 km/h. With these values the car tops out near 230 km/h on level ground, and near 45 km/h in reverse because reverse torque is limited to −60 Nm.</p>
+    <div class="eq">m·dv/dt = T/r − X_air·v² − X_tyres·v &nbsp; (+ m·g·sin θ on a slope)<br>X_air = ½·S·c_x·ρ &nbsp;&nbsp; X_tyres = X_air·50/3.6</div>
+
+    <h2>The desired behaviour</h2>
+    <p>With one pedal, pressing the throttle accelerates the car and releasing it slows the car down. The controller reads the throttle pedal, the brake pedal, the gear selector and the vehicle speed, and outputs a torque request and the transmission state. Torque is limited to ±80 Nm in drive and −40 Nm in reverse.</p>
+    <img src="iso-controller-io.jpg" alt="Simulink controller block with throttle, brake, selector and speed inputs and torque request and transmission state outputs" loading="lazy">
+    <p>The logic is a Stateflow machine with five states: Park, Reverse, Drive, Neutral and Brake. Brake has three sub-states (Braking, Acceleration, Stop), which are there to prevent the vehicle from rolling backwards.</p>
+    <img src="iso-fsm.jpg" alt="Stateflow state machine with Park, Reverse, Drive, Neutral and Brake states" loading="lazy">
+    <p class="note">A closed-loop test with the plant: torque rises as the throttle is pressed in Drive, speed follows, torque flips negative after the selector moves to Reverse, and braking brings the car to rest.</p>
+    <img src="iso-drive-test.jpg" alt="Simulation plot of torque request, vehicle speed, throttle, brake and selector over time" loading="lazy">
+
+    <h2>The safety concept</h2>
+    <div class="tw"><table class="res">
+      <thead><tr><th>Safety goal</th><th>ASIL</th><th>Safe state</th><th>Tolerance time</th><th>Warning and degradation</th></tr></thead>
+      <tbody>
+        <tr><td>SG1: error in the throttle pedal position</td><td>C</td><td>Neutral, zero torque</td><td>100 ms</td><td>Dashboard warning LED, hazard flashers</td></tr>
+        <tr><td>SG2: loss of information from the CAN network</td><td>B</td><td>Neutral, zero torque</td><td>100 ms</td><td>Dashboard warning LED, hazard flashers</td></tr>
+      </tbody>
+    </table></div>
+    <p>The pedal position is measured by two redundant sensors, and a comparator raises a failure when their readings disagree by more than a threshold. If the microcontroller itself fails, a simpler circuit called the Emergency Pedal Manager puts the car in neutral. That circuit runs from a separate supply from the system basis chip, and each pedal sensor has its own analog-to-digital converter.</p>
+    <img src="iso-sg1-logic.jpg" alt="Stateflow comparator that sets a failure flag when the two pedal sensor readings differ" loading="lazy">
+
+    <h2>Verification in simulation</h2>
+    <p>Unit tests drove the controller through park, reverse, neutral, drive and brake. Torque stayed at zero in Park and Neutral, fell to the −40 Nm limit in Reverse, and followed the throttle in Drive.</p>
+    <img src="iso-unit-states.jpg" alt="Scopes showing the transmission state sequence and the resulting torque" loading="lazy">
+    <p><b>SG1.</b> We added noise to one pedal sensor. When the two readings diverged, the failure output switched to 1 and the controller forced zero torque and Neutral.</p>
+    <img src="iso-sg1-unit.jpg" alt="Noisy pedal sensor signal and the failure flag switching to one" loading="lazy">
+    <img src="iso-sg1-int.jpg" alt="Integration test of SG1: torque request after the injected pedal sensor fault" loading="lazy">
+    <p><b>SG2.</b> Removing the CAN signal in Drive set the failure flag, forced zero torque and moved the transmission to Neutral.</p>
+    <img src="iso-sg2-unit.jpg" alt="CAN failure input and the resulting failure flag" loading="lazy">
+    <img src="iso-sg2-int.jpg" alt="Integration test of SG2: failure flag and torque dropping to zero" loading="lazy">
+
+    <h2>Running on hardware</h2>
+    <p>We generated code with Embedded Coder (fixed step 0.01 s, Arduino Uno target) and loaded the .hex firmware into SimulIDE. Analog inputs carry vehicle speed, gear selector and the two pedal sensors, mapped linearly from 0 to 5 V. Digital inputs carry the brake pedal and a CAN-failure switch, and eight LEDs show the state: Park, Reverse, Neutral, Drive, Brake, positive torque, negative torque and failure.</p>
+    <img src="iso-model.jpg" alt="Simulink controller model with throttle pedal sensors, ready for code generation" loading="lazy">
+    <div class="metrics" id="hwtabs" role="group" aria-label="Hardware scenario"></div>
+    <figure style="margin:0"><img id="hwimg" src="iso-hw-park.jpg" alt="" width="1100"><figcaption id="hwcap" class="note"></figcaption></figure>
+
+    <h2>Design notes</h2>
+    <p>Both safety goals lead to the same safe state, Neutral with zero torque, so any detected fault is handled the same way. Each goal was tested on its own as a unit test and again inside the full model as an integration test.</p>
+    <p class="note">Limitations: everything was verified in simulation. The safety concept is a preliminary architecture with no ASIL decomposition, and we moved straight from the functional safety concept to implementation, skipping the technical safety concept.</p>
+  </div>
+</dialog>
+
 <script>
 (function(){
   // Illustrative step-disturbance response curves (not measured data)
@@ -337,9 +393,11 @@ table.res th:first-child,table.res td:first-child{text-align:left}
 
 (function(){
   var dlg=document.getElementById('thesis');
-  document.querySelectorAll('.open-case').forEach(function(b){b.addEventListener('click',function(){dlg.showModal();dlg.scrollTop=0;});});
-  dlg.querySelector('.close-case').addEventListener('click',function(){dlg.close();});
-  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+  document.querySelectorAll('.open-case').forEach(function(b){b.addEventListener('click',function(){var d=document.getElementById(b.dataset.target);d.showModal();d.scrollTop=0;});});
+  document.querySelectorAll('dialog.case').forEach(function(d){
+    d.querySelector('.close-case').addEventListener('click',function(){d.close();});
+    d.addEventListener('click',function(e){if(e.target===d)d.close();});
+  });
   var names=['Ziegler–Nichols','Single neuron','Fuzzy','ANFIS','Q-learning PSO'];
   var M={
     'ITAE':{v:[184.3,234.9,197.9,321.7,249.3],u:''},
@@ -362,6 +420,25 @@ table.res th:first-child,table.res td:first-child{text-align:left}
     b.addEventListener('click',function(){show(k);});mb.appendChild(b);
   });
   show('Disturbance deviation');
+})();
+
+(function(){
+  var S=[
+    ['Park','iso-hw-park.jpg','Park scenario. Zero torque is treated as positive torque in this simulation.'],
+    ['Reverse','iso-hw-reverse.jpg','Reverse scenario: the torque request is negative.'],
+    ['Drive','iso-hw-drive.jpg','Drive scenario: the torque request follows the throttle pedal.'],
+    ['Brake','iso-hw-brake.jpg','Brake scenario: the brake pedal is pressed.'],
+    ['Regenerative braking','iso-hw-regen.jpg','Regenerative braking scenario.'],
+    ['CAN failure','iso-hw-can.jpg','CAN failure: with the CAN switch turned off, the Neutral and CAN-failure LEDs light up and the torque request is zero.'],
+    ['Sensor failure','iso-hw-sensor.jpg','Pedal sensor failure scenario: on any detected failure the controller moves to Neutral with zero torque.']
+  ];
+  var tabs=document.getElementById('hwtabs'),img=document.getElementById('hwimg'),cap=document.getElementById('hwcap');
+  function pick(i){
+    img.src=S[i][1];img.alt=S[i][0]+' scenario in the SimulIDE Arduino Uno circuit';cap.textContent=S[i][2];
+    tabs.querySelectorAll('button').forEach(function(b,j){b.setAttribute('aria-pressed',j===i);});
+  }
+  S.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.textContent=x[0];b.addEventListener('click',function(){pick(i);});tabs.appendChild(b);});
+  pick(0);
 })();
 </script>
 </body>

@@ -250,7 +250,7 @@ table.res th:first-child,table.res td:first-child{text-align:left}
 
     <h2>The plant</h2>
     <p>A jacketed continuous stirred-tank reactor (CSTR) with a first-order exothermic reaction. The reaction rate depends exponentially on temperature, so the plant is strongly nonlinear and can have multiple steady states. I used Hedengren's Simulink CSTR model from MATLAB Central.</p>
-    <img src="cstr.jpg" alt="Diagram of a jacketed continuous stirred-tank reactor with feed, product and cooling fluid streams" loading="lazy" width="1000">
+    <img src="images/cstr.jpg" alt="Diagram of a jacketed continuous stirred-tank reactor with feed, product and cooling fluid streams" loading="lazy" width="1000">
     <div class="facts">
       <div><b>Reactor temperature</b><span>controlled variable</span></div>
       <div><b>Jacket temperature</b><span>manipulated variable</span></div>
@@ -281,19 +281,19 @@ table.res th:first-child,table.res td:first-child{text-align:left}
     <h2>The five algorithms</h2>
     <ul class="algos">
       <li><h3>1. Ziegler–Nichols self-tuning</h3><p>Recursive least squares identifies the plant online, and Ziegler–Nichols rules turn the identified model into PID gains.</p>
-        <details><summary>Show response</summary><img src="zn.jpg" alt="Ziegler–Nichols controller: reactor temperature, control signal and setpoint over 18 seconds" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="images/zn.jpg" alt="Ziegler–Nichols controller: reactor temperature, control signal and setpoint over 18 seconds" loading="lazy"></details></li>
       <li><h3>2. Single-neuron adaptive PID</h3><p>One neuron adjusts the three PID gains online from the tracking error.</p>
-        <details><summary>Show response</summary><img src="sn.jpg" alt="Single-neuron controller response" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="images/sn.jpg" alt="Single-neuron controller response" loading="lazy"></details></li>
       <li><h3>3. Adaptive fuzzy PID</h3><p>A fuzzy inference system with a rule base adjusts Kp, Ki and Kd.</p>
-        <details><summary>Show response</summary><img src="fuzzy.jpg" alt="Fuzzy PID controller response" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="images/fuzzy.jpg" alt="Fuzzy PID controller response" loading="lazy"></details></li>
       <li><h3>4. ANFIS (CANFIS)</h3><p>A coactive neuro-fuzzy network trained to generate the PID command. Training needed conditional-integration anti-windup, because the unlimited actuator signal made the integrator wind up.</p>
-        <details><summary>Show response</summary><img src="anfis.jpg" alt="ANFIS controller response, with a highly oscillating control signal" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="images/anfis.jpg" alt="ANFIS controller response, with a highly oscillating control signal" loading="lazy"></details></li>
       <li><h3>5. Q-learning PSO (proposed)</h3><p>A bi-layer architecture. Recursive least squares with adaptive directional forgetting keeps a current plant model, Ziegler–Nichols gives baseline gains for immediate control, and Particle Swarm Optimization searches for better gains on the identified model, not on the physical plant. One Q-learning agent per particle picks the PSO acceleration coefficients online.</p>
-        <details><summary>Show response</summary><img src="qpso.jpg" alt="Q-learning PSO controller response with a smooth control signal" loading="lazy"></details></li>
+        <details><summary>Show response</summary><img src="images/qpso.jpg" alt="Q-learning PSO controller response with a smooth control signal" loading="lazy"></details></li>
     </ul>
 
     <h2>Results, combined</h2>
-    <img src="comparison.jpg" alt="All five controllers tracking the setpoint through the scenario, with the inlet flow disturbance below" loading="lazy" width="1500">
+    <img src="images/comparison.jpg" alt="All five controllers tracking the setpoint through the scenario, with the inlet flow disturbance below" loading="lazy" width="1500">
     <p class="note">Pick a metric to compare the five controllers. Lower is better for all of them.</p>
     <div class="metrics" id="metrics" role="group" aria-label="Metric"></div>
     <div class="bars" id="bars" aria-live="polite"></div>
@@ -334,11 +334,11 @@ table.res th:first-child,table.res td:first-child{text-align:left}
 
     <h2>The desired behaviour</h2>
     <p>With one pedal, pressing the throttle accelerates the car and releasing it slows the car down. The controller reads the throttle pedal, the brake pedal, the gear selector and the vehicle speed, and outputs a torque request and the transmission state. Torque is limited to ±80 Nm in drive and −40 Nm in reverse.</p>
-    <img src="iso-controller-io.jpg" alt="Simulink controller block with throttle, brake, selector and speed inputs and torque request and transmission state outputs" loading="lazy">
+    <img src="images/iso-controller-io.jpg" alt="Simulink controller block with throttle, brake, selector and speed inputs and torque request and transmission state outputs" loading="lazy">
     <p>The logic is a Stateflow machine with five states: Park, Reverse, Drive, Neutral and Brake. Brake has three sub-states (Braking, Acceleration, Stop), which are there to prevent the vehicle from rolling backwards.</p>
-    <img src="iso-fsm.jpg" alt="Stateflow state machine with Park, Reverse, Drive, Neutral and Brake states" loading="lazy">
+    <img src="images/iso-fsm.jpg" alt="Stateflow state machine with Park, Reverse, Drive, Neutral and Brake states" loading="lazy">
     <p class="note">A closed-loop test with the plant: torque rises as the throttle is pressed in Drive, speed follows, torque flips negative after the selector moves to Reverse, and braking brings the car to rest.</p>
-    <img src="iso-drive-test.jpg" alt="Simulation plot of torque request, vehicle speed, throttle, brake and selector over time" loading="lazy">
+    <img src="images/iso-drive-test.jpg" alt="Simulation plot of torque request, vehicle speed, throttle, brake and selector over time" loading="lazy">
 
     <h2>The safety concept</h2>
     <div class="tw"><table class="res">
@@ -349,23 +349,23 @@ table.res th:first-child,table.res td:first-child{text-align:left}
       </tbody>
     </table></div>
     <p>The pedal position is measured by two redundant sensors, and a comparator raises a failure when their readings disagree by more than a threshold. If the microcontroller itself fails, a simpler circuit called the Emergency Pedal Manager puts the car in neutral. That circuit runs from a separate supply from the system basis chip, and each pedal sensor has its own analog-to-digital converter.</p>
-    <img src="iso-sg1-logic.jpg" alt="Stateflow comparator that sets a failure flag when the two pedal sensor readings differ" loading="lazy">
+    <img src="images/iso-sg1-logic.jpg" alt="Stateflow comparator that sets a failure flag when the two pedal sensor readings differ" loading="lazy">
 
     <h2>Verification in simulation</h2>
     <p>Unit tests drove the controller through park, reverse, neutral, drive and brake. Torque stayed at zero in Park and Neutral, fell to the −40 Nm limit in Reverse, and followed the throttle in Drive.</p>
-    <img src="iso-unit-states.jpg" alt="Scopes showing the transmission state sequence and the resulting torque" loading="lazy">
+    <img src="images/iso-unit-states.jpg" alt="Scopes showing the transmission state sequence and the resulting torque" loading="lazy">
     <p><b>SG1.</b> We added noise to one pedal sensor. When the two readings diverged, the failure output switched to 1 and the controller forced zero torque and Neutral.</p>
-    <img src="iso-sg1-unit.jpg" alt="Noisy pedal sensor signal and the failure flag switching to one" loading="lazy">
-    <img src="iso-sg1-int.jpg" alt="Integration test of SG1: torque request after the injected pedal sensor fault" loading="lazy">
+    <img src="images/iso-sg1-unit.jpg" alt="Noisy pedal sensor signal and the failure flag switching to one" loading="lazy">
+    <img src="images/iso-sg1-int.jpg" alt="Integration test of SG1: torque request after the injected pedal sensor fault" loading="lazy">
     <p><b>SG2.</b> Removing the CAN signal in Drive set the failure flag, forced zero torque and moved the transmission to Neutral.</p>
-    <img src="iso-sg2-unit.jpg" alt="CAN failure input and the resulting failure flag" loading="lazy">
-    <img src="iso-sg2-int.jpg" alt="Integration test of SG2: failure flag and torque dropping to zero" loading="lazy">
+    <img src="images/iso-sg2-unit.jpg" alt="CAN failure input and the resulting failure flag" loading="lazy">
+    <img src="images/iso-sg2-int.jpg" alt="Integration test of SG2: failure flag and torque dropping to zero" loading="lazy">
 
     <h2>Running on hardware</h2>
     <p>We generated code with Embedded Coder (fixed step 0.01 s, Arduino Uno target) and loaded the .hex firmware into SimulIDE. Analog inputs carry vehicle speed, gear selector and the two pedal sensors, mapped linearly from 0 to 5 V. Digital inputs carry the brake pedal and a CAN-failure switch, and eight LEDs show the state: Park, Reverse, Neutral, Drive, Brake, positive torque, negative torque and failure.</p>
-    <img src="iso-model.jpg" alt="Simulink controller model with throttle pedal sensors, ready for code generation" loading="lazy">
+    <img src="images/iso-model.jpg" alt="Simulink controller model with throttle pedal sensors, ready for code generation" loading="lazy">
     <div class="metrics" id="hwtabs" role="group" aria-label="Hardware scenario"></div>
-    <figure style="margin:0"><img id="hwimg" src="iso-hw-park.jpg" alt="" width="1100"><figcaption id="hwcap" class="note"></figcaption></figure>
+    <figure style="margin:0"><img id="hwimg" src="images/iso-hw-park.jpg" alt="" width="1100"><figcaption id="hwcap" class="note"></figcaption></figure>
 
     <h2>Design notes</h2>
     <p>Both safety goals lead to the same safe state, Neutral with zero torque, so any detected fault is handled the same way. Each goal was tested on its own as a unit test and again inside the full model as an integration test.</p>
@@ -424,13 +424,13 @@ table.res th:first-child,table.res td:first-child{text-align:left}
 
 (function(){
   var S=[
-    ['Park','iso-hw-park.jpg','Park scenario. Zero torque is treated as positive torque in this simulation.'],
-    ['Reverse','iso-hw-reverse.jpg','Reverse scenario: the torque request is negative.'],
-    ['Drive','iso-hw-drive.jpg','Drive scenario: the torque request follows the throttle pedal.'],
-    ['Brake','iso-hw-brake.jpg','Brake scenario: the brake pedal is pressed.'],
-    ['Regenerative braking','iso-hw-regen.jpg','Regenerative braking scenario.'],
-    ['CAN failure','iso-hw-can.jpg','CAN failure: with the CAN switch turned off, the Neutral and CAN-failure LEDs light up and the torque request is zero.'],
-    ['Sensor failure','iso-hw-sensor.jpg','Pedal sensor failure scenario: on any detected failure the controller moves to Neutral with zero torque.']
+    ['Park','images/iso-hw-park.jpg','Park scenario. Zero torque is treated as positive torque in this simulation.'],
+    ['Reverse','images/iso-hw-reverse.jpg','Reverse scenario: the torque request is negative.'],
+    ['Drive','images/iso-hw-drive.jpg','Drive scenario: the torque request follows the throttle pedal.'],
+    ['Brake','images/iso-hw-brake.jpg','Brake scenario: the brake pedal is pressed.'],
+    ['Regenerative braking','images/iso-hw-regen.jpg','Regenerative braking scenario.'],
+    ['CAN failure','images/iso-hw-can.jpg','CAN failure: with the CAN switch turned off, the Neutral and CAN-failure LEDs light up and the torque request is zero.'],
+    ['Sensor failure','images/iso-hw-sensor.jpg','Pedal sensor failure scenario: on any detected failure the controller moves to Neutral with zero torque.']
   ];
   var tabs=document.getElementById('hwtabs'),img=document.getElementById('hwimg'),cap=document.getElementById('hwcap');
   function pick(i){
